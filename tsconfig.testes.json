@@ -9,8 +9,10 @@
   "include": [
     "testes",
     "src/transcricao",
+    "src/medicao",
     "src/principal",
     "src/janela/legenda.ts",
+    "src/janela/textos.ts",
     "src/compartilhado",
     "vitest.config.mts"
   ]

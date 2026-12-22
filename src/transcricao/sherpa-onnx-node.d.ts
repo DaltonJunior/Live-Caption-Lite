@@ -32,7 +32,12 @@ declare module "sherpa-onnx-node" {
     decode(fluxo: OnlineStream): void;
     isEndpoint(fluxo: OnlineStream): boolean;
     reset(fluxo: OnlineStream): void;
-    getResult(fluxo: OnlineStream): { text: string };
+    getResult(fluxo: OnlineStream): {
+      text: string;
+      /** Segundo em que cada trecho foi falado, contado a partir de start_time. */
+      timestamps: number[];
+      start_time: number;
+    };
   }
 
   export function readWave(caminho: string, usarMemoriaExterna: boolean): Onda;

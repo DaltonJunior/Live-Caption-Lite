@@ -10,6 +10,8 @@ export interface Atualizacao {
   texto: string;
   /** Verdadeiro quando a frase terminou e o próximo texto começa do zero. */
   fraseConcluida: boolean;
+  /** Em que segundo do áudio foi falado cada trecho novo do texto. */
+  instantesFalados: number[];
 }
 
 /** O que o app espera de qualquer motor de transcrição. Trocar de modelo é criar outra classe. */

@@ -30,6 +30,7 @@ describe.skipIf(!existsSync(pastaModelo))("modelo Kroko", () => {
     const legenda = new Legenda();
     let texto = "";
     let avisos = 0;
+    const instantes: number[] = [];
 
     await transcreverAudio(
       lerAudio(audioExemplo),
@@ -37,8 +38,9 @@ describe.skipIf(!existsSync(pastaModelo))("modelo Kroko", () => {
       (atualizacao) => {
         texto = legenda.atualizar(atualizacao.texto, atualizacao.fraseConcluida);
         avisos += 1;
+        instantes.push(...atualizacao.instantesFalados);
       },
-      () => Promise.resolve(),
+      { agora: () => 0, esperarAte: () => Promise.resolve() },
     );
 
     const palavras = texto.toLowerCase().replace(/[^a-z ]/g, "");
@@ -47,5 +49,9 @@ describe.skipIf(!existsSync(pastaModelo))("modelo Kroko", () => {
     expect(palavras).toContain("what you can do for your country");
     // O texto precisa aparecer aos poucos, e não só no final.
     expect(avisos).toBeGreaterThan(5);
+    // A medição do atraso depende destes instantes: em ordem e dentro dos 11 segundos do áudio.
+    expect(instantes).toEqual(instantes.toSorted((a, b) => a - b));
+    expect(Math.min(...instantes)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...instantes)).toBeLessThanOrEqual(11);
   }, 30_000);
 });
