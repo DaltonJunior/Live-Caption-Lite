@@ -2,7 +2,16 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "rootDir": ".",
-    "noEmit": true
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
   },
-  "include": ["testes", "src/principal", "src/compartilhado", "vitest.config.mts"]
+  "include": [
+    "testes",
+    "src/transcricao",
+    "src/principal",
+    "src/janela/legenda.ts",
+    "src/compartilhado",
+    "vitest.config.mts"
+  ]
 }

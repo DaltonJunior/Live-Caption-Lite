@@ -15,8 +15,28 @@ main {
   line-height: 1.4;
 }
 
+#erro {
+  margin: 0 0 12px;
+  color: #ffb4ab;
+}
+
+button {
+  padding: 8px 16px;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 #versoes {
-  margin: 0;
+  margin: 12px 0 0;
   color: #b0b0b0;
   font-size: 13px;
 }

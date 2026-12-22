@@ -1,6 +1,11 @@
 import { join } from "node:path";
-import { app, BrowserWindow, session } from "electron";
+import { app, BrowserWindow, ipcMain, session } from "electron";
+import type { CanalEvento, CanalIniciar } from "../compartilhado/transcricao";
 import { criarOpcoesJanela } from "./opcoes-janela";
+import { transcreverExemplo } from "./transcricao";
+
+const CANAL_INICIAR: CanalIniciar = "transcricao:iniciar";
+const CANAL_EVENTO: CanalEvento = "transcricao:evento";
 
 async function abrirJanela(): Promise<void> {
   // Sem isto, o Electron baixa um dicionário da internet ao abrir, mesmo com o corretor desligado.
@@ -13,6 +18,14 @@ async function abrirJanela(): Promise<void> {
   janela.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   janela.webContents.on("will-navigate", (evento) => evento.preventDefault());
   janela.once("ready-to-show", () => janela.show());
+
+  ipcMain.on(CANAL_INICIAR, () => {
+    transcreverExemplo((evento) => {
+      if (!janela.isDestroyed()) {
+        janela.webContents.send(CANAL_EVENTO, evento);
+      }
+    });
+  });
 
   await janela.loadFile(join(__dirname, "..", "janela", "index.html"));
 }
