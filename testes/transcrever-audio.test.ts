@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { transcreverAudio } from "../src/transcricao/transcrever-audio";
+import { repetirAudio, transcreverAudio } from "../src/transcricao/transcrever-audio";
 import type { Atualizacao, Audio, Transcritor } from "../src/transcricao/transcritor";
 
 /** Transcritor de mentira: devolve respostas prontas e guarda o que recebeu. */
@@ -13,7 +13,7 @@ class TranscritorFalso implements Transcritor {
 
   receber(audio: Audio): Atualizacao {
     this.recebidos.push(audio);
-    return this.respostas.shift() ?? { texto: "", fraseConcluida: false };
+    return this.respostas.shift() ?? { texto: "", fraseConcluida: false, instantesFalados: [] };
   }
 
   finalizar(): Atualizacao {
@@ -28,14 +28,18 @@ async function transcrever(segundos: number, transcritor: Transcritor) {
     { amostras: new Float32Array(1000 * segundos), taxa: 1000 },
     transcritor,
     (atualizacao) => atualizacoes.push(atualizacao),
-    (posicaoMs) => Promise.resolve(posicoes.push(posicaoMs)),
+    { agora: () => 0, esperarAte: (posicaoMs) => Promise.resolve(posicoes.push(posicaoMs)) },
   );
   return { atualizacoes, posicoes };
 }
 
 describe("transcreverAudio", () => {
   it("entrega o áudio em pedaços de 100 ms, sem perder o final", async () => {
-    const transcritor = new TranscritorFalso([], { texto: "", fraseConcluida: true });
+    const transcritor = new TranscritorFalso([], {
+      texto: "",
+      fraseConcluida: true,
+      instantesFalados: [],
+    });
     const { posicoes } = await transcrever(0.25, transcritor);
 
     expect(transcritor.recebidos.map(({ amostras }) => amostras.length)).toEqual([100, 100, 50]);
@@ -45,30 +49,46 @@ describe("transcreverAudio", () => {
   it("avisa só quando o texto muda", async () => {
     const transcritor = new TranscritorFalso(
       [
-        { texto: "", fraseConcluida: false },
-        { texto: "hello", fraseConcluida: false },
-        { texto: "hello", fraseConcluida: false },
+        { texto: "", fraseConcluida: false, instantesFalados: [] },
+        { texto: "hello", fraseConcluida: false, instantesFalados: [] },
+        { texto: "hello", fraseConcluida: false, instantesFalados: [] },
       ],
-      { texto: "hello world", fraseConcluida: true },
+      { texto: "hello world", fraseConcluida: true, instantesFalados: [] },
     );
     const { atualizacoes } = await transcrever(0.3, transcritor);
 
     expect(atualizacoes).toEqual([
-      { texto: "hello", fraseConcluida: false },
-      { texto: "hello world", fraseConcluida: true },
+      { texto: "hello", fraseConcluida: false, instantesFalados: [] },
+      { texto: "hello world", fraseConcluida: true, instantesFalados: [] },
     ]);
   });
 
   it("avisa que a frase terminou mesmo sem mudança no texto", async () => {
     const transcritor = new TranscritorFalso(
       [
-        { texto: "hello", fraseConcluida: false },
-        { texto: "hello", fraseConcluida: true },
+        { texto: "hello", fraseConcluida: false, instantesFalados: [] },
+        { texto: "hello", fraseConcluida: true, instantesFalados: [] },
       ],
-      { texto: "", fraseConcluida: true },
+      { texto: "", fraseConcluida: true, instantesFalados: [] },
     );
     const { atualizacoes } = await transcrever(0.2, transcritor);
 
-    expect(atualizacoes.at(-1)).toEqual({ texto: "hello", fraseConcluida: true });
+    expect(atualizacoes.at(-1)).toEqual({
+      texto: "hello",
+      fraseConcluida: true,
+      instantesFalados: [],
+    });
+  });
+});
+
+describe("repetirAudio", () => {
+  it("repete o áudio até a duração pedida e termina com 2 segundos de silêncio", () => {
+    const audio = { amostras: new Float32Array(10).fill(0.5), taxa: 10 };
+    const { amostras, taxa } = repetirAudio(audio, 2.5);
+
+    expect(taxa).toBe(10);
+    expect(amostras.length).toBe(30 + 20);
+    expect(amostras.slice(0, 30).every((amostra) => amostra === 0.5)).toBe(true);
+    expect(amostras.slice(30).every((amostra) => amostra === 0)).toBe(true);
   });
 });

@@ -7,6 +7,13 @@ import { transcreverExemplo } from "./transcricao";
 const CANAL_INICIAR: CanalIniciar = "transcricao:iniciar";
 const CANAL_EVENTO: CanalEvento = "transcricao:evento";
 
+// Opções usadas pelos comandos "npm run medir" e "npm run medir:com-aceleracao".
+const medir = app.commandLine.hasSwitch("medir");
+// A tela só mostra texto. Desenhar sem a placa de vídeo economizou 65 MB no Windows.
+if (!app.commandLine.hasSwitch("com-aceleracao")) {
+  app.disableHardwareAcceleration();
+}
+
 async function abrirJanela(): Promise<void> {
   // Sem isto, o Electron baixa um dicionário da internet ao abrir, mesmo com o corretor desligado.
   session.defaultSession.setSpellCheckerLanguages([]);
@@ -24,7 +31,7 @@ async function abrirJanela(): Promise<void> {
       if (!janela.isDestroyed()) {
         janela.webContents.send(CANAL_EVENTO, evento);
       }
-    });
+    }, medir);
   });
 
   await janela.loadFile(join(__dirname, "..", "janela", "index.html"));

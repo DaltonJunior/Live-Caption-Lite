@@ -13,6 +13,8 @@
   "scripts": {
     "compilar": "tsc -p tsconfig.json && tsc -p tsconfig.janela.json && node ferramentas/copiar-tela.mjs",
     "start": "npm run compilar && electron .",
+    "medir": "npm run compilar && electron . --medir",
+    "medir:com-aceleracao": "npm run compilar && electron . --medir --com-aceleracao",
     "test": "vitest run",
     "lint": "eslint .",
     "formatar": "prettier --write .",

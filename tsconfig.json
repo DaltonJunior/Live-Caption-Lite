@@ -5,5 +5,5 @@
     "lib": ["es2024", "dom"],
     "types": ["node"]
   },
-  "include": ["src/principal", "src/transcricao", "src/ponte", "src/compartilhado"]
+  "include": ["src/principal", "src/transcricao", "src/medicao", "src/ponte", "src/compartilhado"]
 }

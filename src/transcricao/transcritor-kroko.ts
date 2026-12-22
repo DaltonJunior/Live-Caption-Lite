@@ -10,6 +10,7 @@ const SEGUNDOS_DE_SILENCIO = 1;
 export class TranscritorKroko implements Transcritor {
   private readonly reconhecedor: OnlineRecognizer;
   private readonly fluxo: OnlineStream;
+  private trechosLidos = 0;
 
   constructor(pastaModelo: string) {
     this.reconhecedor = new OnlineRecognizer({
@@ -41,12 +42,13 @@ export class TranscritorKroko implements Transcritor {
     this.fluxo.acceptWaveform({ samples: amostras, sampleRate: taxa });
     this.processarPendentes();
 
-    const texto = this.lerTexto();
+    const novidade = this.lerNovidade();
     const fraseConcluida = this.reconhecedor.isEndpoint(this.fluxo);
     if (fraseConcluida) {
       this.reconhecedor.reset(this.fluxo);
+      this.trechosLidos = 0;
     }
-    return { texto, fraseConcluida };
+    return { ...novidade, fraseConcluida };
   }
 
   finalizar(): Atualizacao {
@@ -54,7 +56,7 @@ export class TranscritorKroko implements Transcritor {
     this.receberSilencio();
     this.fluxo.inputFinished();
     this.processarPendentes();
-    return { texto: this.lerTexto(), fraseConcluida: true };
+    return { ...this.lerNovidade(), fraseConcluida: true };
   }
 
   private receberSilencio(): void {
@@ -68,8 +70,14 @@ export class TranscritorKroko implements Transcritor {
     }
   }
 
-  private lerTexto(): string {
-    return this.reconhecedor.getResult(this.fluxo).text.trim();
+  private lerNovidade(): Pick<Atualizacao, "texto" | "instantesFalados"> {
+    const { text, timestamps, start_time: inicio } = this.reconhecedor.getResult(this.fluxo);
+    // O silêncio colocado no começo não faz parte do áudio, por isso é descontado.
+    const instantesFalados = timestamps
+      .slice(this.trechosLidos)
+      .map((instante) => inicio + instante - SEGUNDOS_DE_SILENCIO);
+    this.trechosLidos = timestamps.length;
+    return { texto: text.trim(), instantesFalados };
   }
 }
 
