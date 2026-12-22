@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -12,7 +12,9 @@
   </head>
   <body>
     <main>
-      <p id="legenda">As legendas vão aparecer aqui.</p>
+      <p id="legenda" aria-live="polite"></p>
+      <p id="erro" role="alert"></p>
+      <button id="transcrever" type="button"></button>
       <p id="versoes"></p>
     </main>
   </body>

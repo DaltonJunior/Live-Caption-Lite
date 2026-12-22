@@ -17,7 +17,7 @@
     "lint": "eslint .",
     "formatar": "prettier --write .",
     "formatar:verificar": "prettier --check .",
-    "verificar": "npm run compilar && npm run lint && npm run formatar:verificar && npm test"
+    "verificar": "npm run compilar && tsc -p tsconfig.testes.json && npm run lint && npm run formatar:verificar && npm test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -28,5 +28,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.4"
   }
 }
