@@ -1,0 +1,32 @@
+{
+  "name": "live-caption-lite",
+  "productName": "Live Caption Lite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Legendas ao vivo, leves e locais, para Windows e Linux.",
+  "author": "Dalton Neias de Carvalho Junior",
+  "license": "UNLICENSED",
+  "main": "dist/principal/principal.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "compilar": "tsc -p tsconfig.json && tsc -p tsconfig.janela.json && node ferramentas/copiar-tela.mjs",
+    "start": "npm run compilar && electron .",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "formatar": "prettier --write .",
+    "formatar:verificar": "prettier --check .",
+    "verificar": "npm run compilar && npm run lint && npm run formatar:verificar && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "electron": "45.8.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

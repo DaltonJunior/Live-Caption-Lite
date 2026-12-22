@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "node20",
+    "lib": ["es2024", "dom"],
+    "types": ["node"]
+  },
+  "include": ["src/principal", "src/ponte", "src/compartilhado"]
+}

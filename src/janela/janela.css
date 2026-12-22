@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  background: #111111;
+  color: #ffffff;
+  font-family: "Segoe UI", Ubuntu, sans-serif;
+}
+
+main {
+  padding: 24px;
+}
+
+#legenda {
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+#versoes {
+  margin: 0;
+  color: #b0b0b0;
+  font-size: 13px;
+}

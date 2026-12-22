@@ -1,0 +1,14 @@
+# Bibliotecas baixadas pelo npm install
+node_modules/
+
+# Código gerado pela compilação
+dist/
+
+# Modelos de transcrição, grandes demais para o Git
+modelos/
+
+# Arquivos locais
+.env
+*.log
+.DS_Store
+Thumbs.db
