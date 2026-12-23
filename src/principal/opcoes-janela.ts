@@ -7,7 +7,8 @@ export function criarOpcoesJanela(caminhoPonte: string): BrowserWindowConstructo
     width: 720,
     height: 200,
     minWidth: 360,
-    minHeight: 120,
+    // Espaço para o botão e pelo menos uma linha de legenda, contando a barra de título.
+    minHeight: 180,
     alwaysOnTop: true,
     autoHideMenuBar: true,
     backgroundColor: "#111111",

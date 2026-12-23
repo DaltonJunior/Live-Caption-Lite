@@ -54,4 +54,33 @@ describe.skipIf(!existsSync(pastaModelo))("modelo Kroko", () => {
     expect(Math.min(...instantes)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...instantes)).toBeLessThanOrEqual(11);
   }, 30_000);
+
+  it("separa duas falas e informa o instante certo de cada uma", async () => {
+    const { amostras, taxa } = lerAudio(audioExemplo);
+    const inicioDaSegunda = 14;
+    const duasFalas = new Float32Array(inicioDaSegunda * taxa + amostras.length);
+    duasFalas.set(amostras, 0);
+    duasFalas.set(amostras, inicioDaSegunda * taxa);
+    const legenda = new Legenda();
+    let texto = "";
+    const instantes: number[] = [];
+
+    await transcreverAudio(
+      { amostras: duasFalas, taxa },
+      new TranscritorKroko(pastaModelo),
+      (atualizacao) => {
+        texto = legenda.atualizar(atualizacao.texto, atualizacao.fraseConcluida);
+        instantes.push(...atualizacao.instantesFalados);
+      },
+      { agora: () => 0, esperarAte: () => Promise.resolve() },
+    );
+
+    expect(texto.match(/do for your country/gi)).toHaveLength(2);
+    const primeira = instantes.filter((segundo) => segundo <= 11);
+    const segunda = instantes.filter((segundo) => segundo >= inicioDaSegunda);
+    // Nenhuma palavra pode cair no silêncio entre as falas, e as duas têm tamanho parecido.
+    expect(primeira.length + segunda.length).toBe(instantes.length);
+    expect(primeira.length).toBeGreaterThan(20);
+    expect(segunda.length).toBeGreaterThan(20);
+  }, 30_000);
 });

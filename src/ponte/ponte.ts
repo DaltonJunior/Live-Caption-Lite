@@ -6,10 +6,6 @@ const CANAL_INICIAR: CanalIniciar = "transcricao:iniciar";
 const CANAL_EVENTO: CanalEvento = "transcricao:evento";
 
 const ponteApp: PonteApp = {
-  versoes: {
-    electron: process.versions.electron ?? "desconhecida",
-    node: process.versions.node,
-  },
   transcreverExemplo: () => ipcRenderer.send(CANAL_INICIAR),
   aoReceberTranscricao: (receber) => {
     ipcRenderer.on(CANAL_EVENTO, (_evento, dados: EventoTranscricao) => receber(dados));
