@@ -6,7 +6,7 @@ export interface AreaRolavel {
 }
 
 // Com zoom ou telas de alta resolução, o fim pode ficar alguns pixels fora da conta exata.
-const TOLERANCIA_PX = 8;
+const TOLERANCIA_PX = 60;
 
 /** Desce junto com o texto novo, a não ser que o usuário tenha rolado para cima para reler. */
 export class RolagemAutomatica {
