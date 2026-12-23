@@ -1,0 +1,71 @@
+# Confere o projeto no Windows e no Linux a cada Pull Request e a cada mudança na main.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# O CI só lê o repositório, nunca altera nada nele.
+permissions:
+  contents: read
+
+# Um envio novo na mesma branch cancela a verificação anterior, que ficou desatualizada.
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MODELO: sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06
+  MODELO_SHA256: c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834
+
+jobs:
+  verificar:
+    name: ${{ matrix.sistema }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 15
+    strategy:
+      # Se um sistema falhar, o outro continua, para mostrar se o problema é só de um deles.
+      fail-fast: false
+      matrix:
+        sistema: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar as bibliotecas
+        run: npm ci
+
+      - name: Buscar o modelo no cache
+        id: cache-modelo
+        uses: actions/cache@v6
+        with:
+          path: modelos
+          key: modelo-${{ runner.os }}-${{ env.MODELO_SHA256 }}
+
+      - name: Baixar o modelo de transcrição
+        if: steps.cache-modelo.outputs.cache-hit != 'true'
+        # O PowerShell existe nos dois sistemas, então o mesmo comando serve para ambos.
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $endereco = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$env:MODELO.tar.bz2"
+          curl --fail --location --silent --show-error --retry 3 --output modelo.tar.bz2 $endereco
+          if ((Get-FileHash modelo.tar.bz2 -Algorithm SHA256).Hash -ne $env:MODELO_SHA256) {
+            throw "O modelo baixado é diferente do esperado."
+          }
+          New-Item -ItemType Directory -Force modelos | Out-Null
+          tar -xf modelo.tar.bz2 -C modelos
+          Remove-Item modelo.tar.bz2
+
+      - name: Compilar e rodar todas as conferências
+        run: npm run verificar
