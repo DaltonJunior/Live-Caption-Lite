@@ -24,8 +24,9 @@ describe("erros conhecidos", () => {
   });
 });
 
-// O modelo não vai para o GitHub, então este teste só roda onde ele foi baixado.
-describe.skipIf(!existsSync(pastaModelo))("modelo Kroko", () => {
+// O modelo não vai para o GitHub, então quem ainda não o baixou pula estes testes.
+// No CI eles sempre rodam: sem o modelo, precisam falhar em vez de passar sem testar nada.
+describe.skipIf(!existsSync(pastaModelo) && !process.env.CI)("modelo Kroko", () => {
   it("transcreve o áudio de exemplo", async () => {
     const legenda = new Legenda();
     let texto = "";
