@@ -1,14 +1,15 @@
-import type { VersoesApp } from "../compartilhado/ponte";
 import type { Medicao } from "../compartilhado/medicao";
 import type { EventoTranscricao } from "../compartilhado/transcricao";
 import { Legenda } from "./legenda.js";
+import { RolagemAutomatica } from "./rolagem.js";
 import { descreverMedicao, TEXTOS } from "./textos.js";
 
+const areaRolavel = buscar("#rolavel", HTMLElement);
 const areaLegenda = buscar("#legenda", HTMLParagraphElement);
 const areaMedicao = buscar("#medicao", HTMLUListElement);
 const areaErro = buscar("#erro", HTMLParagraphElement);
-const areaVersoes = buscar("#versoes", HTMLParagraphElement);
 const botao = buscar("#transcrever", HTMLButtonElement);
+const rolagem = new RolagemAutomatica(areaRolavel);
 let legenda = new Legenda();
 
 function buscar<T extends Element>(seletor: string, tipo: new () => T): T {
@@ -19,10 +20,6 @@ function buscar<T extends Element>(seletor: string, tipo: new () => T): T {
   return elemento;
 }
 
-function mostrarVersoes({ electron, node }: VersoesApp): void {
-  areaVersoes.textContent = `Electron ${electron} | Node.js ${node}`;
-}
-
 function mostrarMedicao(medicao: Medicao): void {
   const linhas = descreverMedicao(medicao).map((texto) => {
     const linha = document.createElement("li");
@@ -30,6 +27,7 @@ function mostrarMedicao(medicao: Medicao): void {
     return linha;
   });
   areaMedicao.replaceChildren(...linhas);
+  rolagem.acompanhar();
 }
 
 function mostrarOcupado(ocupado: boolean): void {
@@ -42,6 +40,7 @@ function iniciar(): void {
   areaLegenda.textContent = "";
   areaErro.textContent = "";
   areaMedicao.replaceChildren();
+  rolagem.reiniciar();
   mostrarOcupado(true);
   window.ponteApp.transcreverExemplo();
 }
@@ -49,6 +48,7 @@ function iniciar(): void {
 function receber(evento: EventoTranscricao): void {
   if (evento.tipo === "texto") {
     areaLegenda.textContent = legenda.atualizar(evento.texto, evento.fraseConcluida);
+    rolagem.acompanhar();
     return;
   }
   if (evento.tipo === "erro") {
@@ -61,6 +61,8 @@ function receber(evento: EventoTranscricao): void {
 
 areaLegenda.textContent = TEXTOS.legendaVazia;
 mostrarOcupado(false);
-mostrarVersoes(window.ponteApp.versoes);
 window.ponteApp.aoReceberTranscricao(receber);
 botao.addEventListener("click", iniciar);
+areaRolavel.addEventListener("scroll", () => rolagem.aoRolar());
+// Mudar o tamanho da janela também muda onde fica o fim do texto.
+new ResizeObserver(() => rolagem.acompanhar()).observe(areaRolavel);

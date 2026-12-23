@@ -1,16 +1,36 @@
+html {
+  /* Deixa a barra de rolagem escura, como o resto da tela. */
+  color-scheme: dark;
+}
+
 body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   margin: 0;
   background: #111111;
   color: #ffffff;
   font-family: "Segoe UI", Ubuntu, sans-serif;
 }
 
+/* Só esta área rola. A barra de baixo fica sempre visível. */
 main {
-  padding: 24px;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 24px;
+  overflow-y: auto;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 24px;
+  border-top: 1px solid #333333;
 }
 
 #medicao {
-  margin: 0 0 12px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
   font-size: 15px;
@@ -22,17 +42,18 @@ main {
 }
 
 #legenda {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 24px;
   line-height: 1.4;
 }
 
 #erro {
-  margin: 0 0 12px;
+  margin: 0;
   color: #ffb4ab;
 }
 
 button {
+  flex-shrink: 0;
   padding: 8px 16px;
   border: 1px solid #ffffff;
   border-radius: 4px;
@@ -45,10 +66,4 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-#versoes {
-  margin: 12px 0 0;
-  color: #b0b0b0;
-  font-size: 13px;
 }

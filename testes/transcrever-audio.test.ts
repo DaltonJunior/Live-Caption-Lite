@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { repetirAudio, transcreverAudio } from "../src/transcricao/transcrever-audio";
+import {
+  RelogioDaFala,
+  repetirAudio,
+  transcreverAudio,
+} from "../src/transcricao/transcrever-audio";
 import type { Atualizacao, Audio, Transcritor } from "../src/transcricao/transcritor";
 
 /** Transcritor de mentira: devolve respostas prontas e guarda o que recebeu. */
@@ -78,6 +82,31 @@ describe("transcreverAudio", () => {
       fraseConcluida: true,
       instantesFalados: [],
     });
+  });
+});
+
+describe("frases iguais seguidas", () => {
+  it("mostra de novo uma frase repetida depois que a anterior terminou", async () => {
+    const transcritor = new TranscritorFalso(
+      [
+        { texto: "yes", fraseConcluida: true, instantesFalados: [] },
+        { texto: "yes", fraseConcluida: false, instantesFalados: [] },
+      ],
+      { texto: "", fraseConcluida: true, instantesFalados: [] },
+    );
+    const { atualizacoes } = await transcrever(0.2, transcritor);
+
+    expect(atualizacoes.map(({ texto }) => texto)).toEqual(["yes", "yes"]);
+  });
+});
+
+describe("RelogioDaFala", () => {
+  it("espera o tempo real até a posição pedida", async () => {
+    const inicio = performance.now();
+    await new RelogioDaFala().esperarAte(100);
+
+    // A folga de 5 ms cobre o arredondamento do temporizador do sistema.
+    expect(performance.now() - inicio).toBeGreaterThanOrEqual(95);
   });
 });
 
