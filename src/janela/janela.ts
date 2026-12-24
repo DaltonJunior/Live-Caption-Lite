@@ -12,8 +12,10 @@ const areaLegenda = buscar("#legenda", HTMLParagraphElement);
 const areaMedicao = buscar("#medicao", HTMLUListElement);
 const areaErro = buscar("#erro", HTMLParagraphElement);
 const botao = buscar("#transcrever", HTMLButtonElement);
+const botaoLimpar = buscar("#limpar", HTMLButtonElement);
 const rolagem = new RolagemAutomatica(areaRolavel);
 const legenda = new Legenda();
+let textoDaLegenda = "";
 const textosDoBotao = ponteApp.medindo ? TEXTOS.botaoMedindo : TEXTOS.botao;
 
 const escuta = new Escuta(
@@ -31,6 +33,26 @@ function buscar<T extends Element>(seletor: string, tipo: new () => T): T {
   return elemento;
 }
 
+function mostrarLegenda(texto: string): void {
+  textoDaLegenda = texto;
+  areaLegenda.textContent = texto || TEXTOS.legendaVazia;
+  atualizarBotaoLimpar();
+}
+
+function limpar(): void {
+  legenda.limpar();
+  areaErro.textContent = "";
+  areaMedicao.replaceChildren();
+  mostrarLegenda("");
+  rolagem.reiniciar();
+}
+
+/** Só dá para limpar quando existe algo na tela. */
+function atualizarBotaoLimpar(): void {
+  const telaVazia = !textoDaLegenda && !areaErro.textContent && !areaMedicao.hasChildNodes();
+  botaoLimpar.disabled = telaVazia;
+}
+
 function mostrarMedicao(medicao: Medicao): void {
   const linhas = descreverMedicao(medicao).map((texto) => {
     const linha = document.createElement("li");
@@ -38,6 +60,7 @@ function mostrarMedicao(medicao: Medicao): void {
     return linha;
   });
   areaMedicao.replaceChildren(...linhas);
+  atualizarBotaoLimpar();
   rolagem.acompanhar();
 }
 
@@ -47,12 +70,14 @@ function mostrarEstado(estado: Estado): void {
   if (estado === "carregando") {
     areaErro.textContent = "";
     areaMedicao.replaceChildren();
+    atualizarBotaoLimpar();
     rolagem.reiniciar();
   }
 }
 
 function mostrarErro(codigo: CodigoErro): void {
   areaErro.textContent = TEXTOS.erros[codigo];
+  atualizarBotaoLimpar();
 }
 
 function receber(evento: EventoTranscricao): void {
@@ -61,7 +86,7 @@ function receber(evento: EventoTranscricao): void {
       escuta.confirmarPronto();
       break;
     case "texto":
-      areaLegenda.textContent = legenda.atualizar(evento.texto, evento.fraseConcluida);
+      mostrarLegenda(legenda.atualizar(evento.texto, evento.fraseConcluida));
       rolagem.acompanhar();
       break;
     case "erro":
@@ -77,10 +102,12 @@ function receber(evento: EventoTranscricao): void {
   }
 }
 
-areaLegenda.textContent = TEXTOS.legendaVazia;
+botaoLimpar.textContent = TEXTOS.limpar;
+mostrarLegenda("");
 mostrarEstado("parada");
 ponteApp.aoReceberTranscricao(receber);
 botao.addEventListener("click", () => void escuta.alternar());
+botaoLimpar.addEventListener("click", limpar);
 areaRolavel.addEventListener("scroll", () => rolagem.aoRolar());
 // Mudar o tamanho da janela também muda onde fica o fim do texto.
 new ResizeObserver(() => rolagem.acompanhar()).observe(areaRolavel);

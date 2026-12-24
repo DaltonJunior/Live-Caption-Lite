@@ -17,6 +17,7 @@ export const TEXTOS = {
     ouvindo: "Measuring...",
     parando: "Measuring...",
   } satisfies Record<Estado, string>,
+  limpar: "Clear",
   erros: {
     "modelo-ausente": "Speech model not found.",
     "audio-invalido": "Could not read the audio file.",

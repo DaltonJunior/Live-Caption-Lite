@@ -37,6 +37,7 @@ No final, deve existir a pasta `modelos/sherpa-onnx-streaming-zipformer-en-kroko
 1. Clique em **Start** e espere o botão mudar para **Stop**.
 2. Toque um vídeo, uma aula ou uma chamada em inglês, em qualquer programa. A legenda aparece na janela.
 3. Clique em **Stop** para parar de ouvir. O texto continua na tela.
+4. Clique em **Clear** quando quiser limpar o texto. O app continua ouvindo, e o texto limpo não volta.
 
 O áudio é transcrito na hora e nunca é gravado. O Electron só libera o som junto com a imagem da tela, por isso o app pede as duas coisas e desliga a imagem no mesmo instante, sem usá-la.
 
