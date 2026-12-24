@@ -1,10 +1,19 @@
 import { join } from "node:path";
 import { app, BrowserWindow, ipcMain, session } from "electron";
-import type { CanalEvento, CanalIniciar } from "../compartilhado/transcricao";
+import type { Audio } from "../compartilhado/audio";
+import type {
+  CanalAudio,
+  CanalEvento,
+  CanalIniciar,
+  CanalParar,
+} from "../compartilhado/transcricao";
 import { criarOpcoesJanela } from "./opcoes-janela";
-import { transcreverExemplo } from "./transcricao";
+import { permitirSomDoComputador } from "./som-do-computador";
+import { iniciarTranscricao, pararTranscricao, transcreverSom } from "./transcricao";
 
 const CANAL_INICIAR: CanalIniciar = "transcricao:iniciar";
+const CANAL_AUDIO: CanalAudio = "transcricao:audio";
+const CANAL_PARAR: CanalParar = "transcricao:parar";
 const CANAL_EVENTO: CanalEvento = "transcricao:evento";
 
 // Opções usadas pelos comandos "npm run medir" e "npm run medir:com-aceleracao".
@@ -17,9 +26,10 @@ if (!app.commandLine.hasSwitch("com-aceleracao")) {
 async function abrirJanela(): Promise<void> {
   // Sem isto, o Electron baixa um dicionário da internet ao abrir, mesmo com o corretor desligado.
   session.defaultSession.setSpellCheckerLanguages([]);
+  permitirSomDoComputador(session.defaultSession);
 
   const caminhoPonte = join(__dirname, "..", "ponte", "ponte.js");
-  const janela = new BrowserWindow(criarOpcoesJanela(caminhoPonte));
+  const janela = new BrowserWindow(criarOpcoesJanela(caminhoPonte, medir));
 
   // A janela só mostra a tela do app: não abre outras janelas nem navega para sites.
   janela.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -27,12 +37,14 @@ async function abrirJanela(): Promise<void> {
   janela.once("ready-to-show", () => janela.show());
 
   ipcMain.on(CANAL_INICIAR, () => {
-    transcreverExemplo((evento) => {
+    iniciarTranscricao((evento) => {
       if (!janela.isDestroyed()) {
         janela.webContents.send(CANAL_EVENTO, evento);
       }
     }, medir);
   });
+  ipcMain.on(CANAL_AUDIO, (_evento, audio: Audio) => transcreverSom(audio));
+  ipcMain.on(CANAL_PARAR, pararTranscricao);
 
   await janela.loadFile(join(__dirname, "..", "janela", "index.html"));
 }

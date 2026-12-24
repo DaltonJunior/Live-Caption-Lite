@@ -1,5 +1,6 @@
 import { readWave } from "sherpa-onnx-node";
-import { type Audio, ErroTranscricao } from "./transcritor";
+import type { Audio } from "../compartilhado/audio";
+import { ErroTranscricao } from "./transcritor";
 
 /** Lê um arquivo WAV do computador. */
 export function lerAudio(caminho: string): Audio {

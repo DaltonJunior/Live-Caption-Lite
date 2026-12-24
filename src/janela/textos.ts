@@ -1,14 +1,26 @@
 import type { Medicao } from "../compartilhado/medicao";
 import type { CodigoErro } from "../compartilhado/transcricao";
+import type { Estado } from "./escuta";
 
 /** Textos que o usuário vê, reunidos aqui para facilitar uma futura troca de idioma. */
 export const TEXTOS = {
   legendaVazia: "Captions will appear here.",
-  transcrever: "Transcribe",
-  transcrevendo: "Transcribing...",
+  botao: {
+    parada: "Start",
+    carregando: "Loading...",
+    ouvindo: "Stop",
+    parando: "Stopping...",
+  } satisfies Record<Estado, string>,
+  botaoMedindo: {
+    parada: "Measure",
+    carregando: "Measuring...",
+    ouvindo: "Measuring...",
+    parando: "Measuring...",
+  } satisfies Record<Estado, string>,
   erros: {
     "modelo-ausente": "Speech model not found.",
     "audio-invalido": "Could not read the audio file.",
+    "som-indisponivel": "Could not capture the computer's sound.",
     "falha-inesperada": "Something went wrong. Please try again.",
   } satisfies Record<CodigoErro, string>,
 };

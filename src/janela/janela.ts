@@ -1,16 +1,27 @@
+import { capturarSomDoComputador } from "../audio/captura.js";
 import type { Medicao } from "../compartilhado/medicao";
-import type { EventoTranscricao } from "../compartilhado/transcricao";
+import type { CodigoErro, EventoTranscricao } from "../compartilhado/transcricao";
+import { Escuta, type Estado } from "./escuta.js";
 import { Legenda } from "./legenda.js";
 import { RolagemAutomatica } from "./rolagem.js";
 import { descreverMedicao, TEXTOS } from "./textos.js";
 
+const { ponteApp } = window;
 const areaRolavel = buscar("#rolavel", HTMLElement);
 const areaLegenda = buscar("#legenda", HTMLParagraphElement);
 const areaMedicao = buscar("#medicao", HTMLUListElement);
 const areaErro = buscar("#erro", HTMLParagraphElement);
 const botao = buscar("#transcrever", HTMLButtonElement);
 const rolagem = new RolagemAutomatica(areaRolavel);
-let legenda = new Legenda();
+const legenda = new Legenda();
+const textosDoBotao = ponteApp.medindo ? TEXTOS.botaoMedindo : TEXTOS.botao;
+
+const escuta = new Escuta(
+  ponteApp,
+  // Na medição, o motor lê o áudio de exemplo, então não há nada para captar.
+  ponteApp.medindo ? () => Promise.resolve({ parar: () => undefined }) : capturarSomDoComputador,
+  { aoMudar: mostrarEstado, aoFalhar: mostrarErro },
+);
 
 function buscar<T extends Element>(seletor: string, tipo: new () => T): T {
   const elemento = document.querySelector(seletor);
@@ -30,39 +41,46 @@ function mostrarMedicao(medicao: Medicao): void {
   rolagem.acompanhar();
 }
 
-function mostrarOcupado(ocupado: boolean): void {
-  botao.disabled = ocupado;
-  botao.textContent = ocupado ? TEXTOS.transcrevendo : TEXTOS.transcrever;
+function mostrarEstado(estado: Estado): void {
+  botao.textContent = textosDoBotao[estado];
+  botao.disabled = estado === "carregando" || estado === "parando";
+  if (estado === "carregando") {
+    areaErro.textContent = "";
+    areaMedicao.replaceChildren();
+    rolagem.reiniciar();
+  }
 }
 
-function iniciar(): void {
-  legenda = new Legenda();
-  areaLegenda.textContent = "";
-  areaErro.textContent = "";
-  areaMedicao.replaceChildren();
-  rolagem.reiniciar();
-  mostrarOcupado(true);
-  window.ponteApp.transcreverExemplo();
+function mostrarErro(codigo: CodigoErro): void {
+  areaErro.textContent = TEXTOS.erros[codigo];
 }
 
 function receber(evento: EventoTranscricao): void {
-  if (evento.tipo === "texto") {
-    areaLegenda.textContent = legenda.atualizar(evento.texto, evento.fraseConcluida);
-    rolagem.acompanhar();
-    return;
+  switch (evento.tipo) {
+    case "pronto":
+      escuta.confirmarPronto();
+      break;
+    case "texto":
+      areaLegenda.textContent = legenda.atualizar(evento.texto, evento.fraseConcluida);
+      rolagem.acompanhar();
+      break;
+    case "erro":
+      mostrarErro(evento.codigo);
+      escuta.encerrar();
+      break;
+    case "fim":
+      if (evento.medicao) {
+        mostrarMedicao(evento.medicao);
+      }
+      escuta.encerrar();
+      break;
   }
-  if (evento.tipo === "erro") {
-    areaErro.textContent = TEXTOS.erros[evento.codigo];
-  } else if (evento.medicao) {
-    mostrarMedicao(evento.medicao);
-  }
-  mostrarOcupado(false);
 }
 
 areaLegenda.textContent = TEXTOS.legendaVazia;
-mostrarOcupado(false);
-window.ponteApp.aoReceberTranscricao(receber);
-botao.addEventListener("click", iniciar);
+mostrarEstado("parada");
+ponteApp.aoReceberTranscricao(receber);
+botao.addEventListener("click", () => void escuta.alternar());
 areaRolavel.addEventListener("scroll", () => rolagem.aoRolar());
 // Mudar o tamanho da janela também muda onde fica o fim do texto.
 new ResizeObserver(() => rolagem.acompanhar()).observe(areaRolavel);

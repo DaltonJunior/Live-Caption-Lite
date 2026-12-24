@@ -6,5 +6,5 @@
     "lib": ["es2024", "dom"],
     "types": []
   },
-  "include": ["src/janela", "src/compartilhado"]
+  "include": ["src/janela", "src/audio", "src/compartilhado"]
 }
