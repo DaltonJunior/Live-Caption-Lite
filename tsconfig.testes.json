@@ -11,6 +11,8 @@
     "src/transcricao",
     "src/medicao",
     "src/principal",
+    "src/audio",
+    "src/janela/escuta.ts",
     "src/janela/legenda.ts",
     "src/janela/rolagem.ts",
     "src/janela/textos.ts",

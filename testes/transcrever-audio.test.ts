@@ -4,7 +4,8 @@ import {
   repetirAudio,
   transcreverAudio,
 } from "../src/transcricao/transcrever-audio";
-import type { Atualizacao, Audio, Transcritor } from "../src/transcricao/transcritor";
+import type { Audio } from "../src/compartilhado/audio";
+import type { Atualizacao, Transcritor } from "../src/transcricao/transcritor";
 
 /** Transcritor de mentira: devolve respostas prontas e guarda o que recebeu. */
 class TranscritorFalso implements Transcritor {

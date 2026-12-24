@@ -1,7 +1,10 @@
 import type { BrowserWindowConstructorOptions } from "electron";
 
 /** Define o tamanho, o comportamento e as proteções da janela de legendas. */
-export function criarOpcoesJanela(caminhoPonte: string): BrowserWindowConstructorOptions {
+export function criarOpcoesJanela(
+  caminhoPonte: string,
+  medir: boolean,
+): BrowserWindowConstructorOptions {
   return {
     title: "Live Caption Lite",
     width: 720,
@@ -16,6 +19,8 @@ export function criarOpcoesJanela(caminhoPonte: string): BrowserWindowConstructo
     show: false,
     webPreferences: {
       preload: caminhoPonte,
+      // Avisa a ponte que o app foi aberto para medir o desempenho.
+      additionalArguments: medir ? ["--medir"] : [],
       // Proteções: a janela não acessa o computador, só o que a ponte oferece.
       contextIsolation: true,
       nodeIntegration: false,

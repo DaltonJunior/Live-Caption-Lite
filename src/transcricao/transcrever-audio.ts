@@ -1,5 +1,7 @@
 import { setTimeout as esperarMs } from "node:timers/promises";
-import type { Atualizacao, Audio, Transcritor } from "./transcritor";
+import type { Audio } from "../compartilhado/audio";
+import { SessaoDeTranscricao } from "./sessao";
+import type { Atualizacao, Transcritor } from "./transcritor";
 
 const PEDACOS_POR_SEGUNDO = 10;
 const SEGUNDOS_DE_SILENCIO_FINAL = 2;
@@ -42,20 +44,12 @@ export async function transcreverAudio(
   relogio: Relogio,
 ): Promise<void> {
   const tamanho = Math.round(taxa / PEDACOS_POR_SEGUNDO);
-  let ultimoTexto = "";
-
-  const avisar = (atualizacao: Atualizacao): void => {
-    const { texto, fraseConcluida } = atualizacao;
-    if (texto && (texto !== ultimoTexto || fraseConcluida)) {
-      aoAtualizar(atualizacao);
-    }
-    ultimoTexto = fraseConcluida ? "" : texto;
-  };
+  const sessao = new SessaoDeTranscricao(transcritor, aoAtualizar);
 
   for (let inicio = 0; inicio < amostras.length; inicio += tamanho) {
     const pedaco = amostras.slice(inicio, inicio + tamanho);
     await relogio.esperarAte(((inicio + pedaco.length) / taxa) * 1000);
-    avisar(transcritor.receber({ amostras: pedaco, taxa }));
+    sessao.receber({ amostras: pedaco, taxa });
   }
-  avisar(transcritor.finalizar());
+  sessao.encerrar();
 }

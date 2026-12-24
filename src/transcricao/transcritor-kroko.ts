@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { OnlineRecognizer, type OnlineStream } from "sherpa-onnx-node";
-import { type Atualizacao, type Audio, ErroTranscricao, type Transcritor } from "./transcritor";
+import type { Audio } from "../compartilhado/audio";
+import { type Atualizacao, ErroTranscricao, type Transcritor } from "./transcritor";
 
 const TAXA_DO_MODELO = 16_000;
 const SEGUNDOS_DE_SILENCIO = 1;

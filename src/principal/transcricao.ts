@@ -1,6 +1,11 @@
 import { join } from "node:path";
 import { app, utilityProcess, type UtilityProcess } from "electron";
-import type { EventoTranscricao, MensagemDoMotor } from "../compartilhado/transcricao";
+import type { Audio } from "../compartilhado/audio";
+import type {
+  ComandoParaMotor,
+  EventoTranscricao,
+  MensagemDoMotor,
+} from "../compartilhado/transcricao";
 import { Medidor } from "../medicao/medidor";
 
 const PASTA_DO_MODELO = "sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06";
@@ -9,8 +14,8 @@ const SEGUNDOS_DA_MEDICAO = 60;
 
 let processoAtual: UtilityProcess | undefined;
 
-/** Liga o processo de transcrição com o áudio de exemplo. Só uma transcrição roda por vez. */
-export function transcreverExemplo(
+/** Liga o processo de transcrição. Só uma transcrição roda por vez. */
+export function iniciarTranscricao(
   enviar: (evento: EventoTranscricao) => void,
   medir: boolean,
 ): void {
@@ -20,10 +25,10 @@ export function transcreverExemplo(
 
   const raiz = app.getAppPath();
   const medidor = medir ? new Medidor() : undefined;
+  const audioDeExemplo = join(raiz, "testes", "audios", "exemplo-kennedy.wav");
   const processo = utilityProcess.fork(join(__dirname, "..", "transcricao", "processo.js"), [
     join(raiz, "modelos", PASTA_DO_MODELO),
-    join(raiz, "testes", "audios", "exemplo-kennedy.wav"),
-    String(medir ? SEGUNDOS_DA_MEDICAO : 0),
+    ...(medir ? [audioDeExemplo, String(SEGUNDOS_DA_MEDICAO)] : []),
   ]);
   processoAtual = processo;
   let terminou = false;
@@ -36,15 +41,17 @@ export function transcreverExemplo(
   };
 
   processo.on("message", (mensagem: MensagemDoMotor) => {
-    if (mensagem.tipo === "texto") {
+    if (mensagem.tipo === "pronto" || mensagem.tipo === "texto") {
       enviar(mensagem);
       return;
     }
-    encerrar(
-      mensagem.tipo === "fim"
-        ? { tipo: "fim", medicao: medidor?.concluir(mensagem.atrasosMs) }
-        : mensagem,
-    );
+    if (!terminou) {
+      encerrar(
+        mensagem.tipo === "fim"
+          ? { tipo: "fim", medicao: medidor?.concluir(mensagem.atrasosMs) }
+          : mensagem,
+      );
+    }
     // Encerrar o processo devolve a memória usada pelo modelo.
     processo.kill();
   });
@@ -55,4 +62,17 @@ export function transcreverExemplo(
       encerrar({ tipo: "erro", codigo: "falha-inesperada" });
     }
   });
+}
+
+export function transcreverSom(audio: Audio): void {
+  comandar({ tipo: "audio", audio });
+}
+
+/** Pede as últimas palavras e o encerramento. O aviso de fim chega pelo "enviar" do início. */
+export function pararTranscricao(): void {
+  comandar({ tipo: "parar" });
+}
+
+function comandar(comando: ComandoParaMotor): void {
+  processoAtual?.postMessage(comando);
 }
